@@ -98,3 +98,55 @@ git push
 ```
 
 > 저장소에서 파일을 삭제해도 과거 Commit 기록에는 남아 있습니다. 파일에 개인정보가 담기지 않도록 주의하고, 만약 비밀번호나 API Key를 올렸다면 파일 삭제만으로 끝내지 말고 해당 비밀번호나 Key도 즉시 변경합니다.
+
+## main 브랜치에서 작업해버린 것을 뒤늦게 알아차렸다면?
+
+### case: 아직 Commit 전
+
+수정한 파일을 그대로 둔 상태에서 작업 브랜치를 생성합니다. `git add`를 실행한 뒤라도 방법은 같습니다.
+
+```bash
+git switch -c f/12
+```
+
+수정 내용과 Add 상태는 새 브랜치로 그대로 따라갑니다. 이후 작업을 계속하면 됩니다.
+
+### case: Commit 후, Push 전
+
+잘못 만든 Commit을 작업 브랜치에 보존합니다.
+
+```bash
+git switch -c f/12
+```
+
+그다음 `main`을 원격 저장소와 같은 상태로 되돌립니다.
+
+```bash
+git switch main
+git fetch origin
+git reset --hard origin/main
+```
+
+`reset --hard`를 실행하면 Commit하지 않은 수정 내용은 사라집니다. 실행 전에 `git status`로 남은 작업이 없는지 확인합니다.
+
+### case: Push 후
+
+이미 원격 `main`에 공유된 Commit이므로 팀원에게 먼저 알립니다. 강제 Push로 기록을 지우지 않고, 되돌리는 Commit을 추가합니다.
+
+```bash
+git switch main
+git pull origin main
+git revert 잘못된_커밋_ID
+git push origin main
+```
+
+이제 되돌린 `main`에서 작업 브랜치를 만들고, 기존 Commit의 작업 내용을 다시 적용합니다.
+
+```bash
+git switch -c f/12
+git cherry-pick 잘못된_커밋_ID
+git push -u origin f/12
+```
+
+이후 작업 브랜치에서 테스트하고 Pull Request를 작성합니다.
+
